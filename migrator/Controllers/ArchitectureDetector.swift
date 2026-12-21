@@ -8,7 +8,6 @@
 //
 
 import Foundation
-import Synchronization
 
 /// Utility class for detecting application architectures
 final class ArchitectureDetector: Sendable {
@@ -23,7 +22,7 @@ final class ArchitectureDetector: Sendable {
     // MARK: - Private Properties
     
     /// Cache for architecture detection results to avoid redundant checks
-    private let architectureCache = Mutex<[URL: Set<AppArchitecture>]>([:])
+    private let architectureCache = LockedState<[URL: Set<AppArchitecture>]>([:])
     
     // MARK: - Initializers
     

@@ -87,7 +87,7 @@ struct ScrollingTextView: View {
                 .frame(width: min(availableWidth, textWidth), height: textheight, alignment: .leading)
                 .clipped()
                 .help(needsScrolling ? text: "")
-                .onChange(of: text) {
+                .onChange(of: text) { _ in
                     animationTask?.cancel()
                     animationTask = nil
                     offset = 0

@@ -82,7 +82,7 @@ struct PairingAuthenticator {
     /// valid P-256 x-coordinate (this doubles as input validation against malformed messages).
     mutating func deriveKeys(peerShare: Data) throws {
         guard peerShare.count == 32,
-              let peerPoint = try? P256.KeyAgreement.PublicKey(compressedRepresentation: Data([0x02]) + peerShare) else {
+              let peerPoint = try? P256.KeyAgreement.PublicKey(compactRepresentation: peerShare) else {
             throw PairingError.invalidPeerShare
         }
         self.peerShare = peerShare
@@ -143,7 +143,7 @@ struct PairingAuthenticator {
         for counter: UInt8 in 0..<32 {
             let input = label + passwordData + channelBinding + contextData + Data([counter])
             let digest = Data(SHA256.hash(data: input))
-            if let point = try? P256.KeyAgreement.PublicKey(compressedRepresentation: Data([0x02]) + digest) {
+            if let point = try? P256.KeyAgreement.PublicKey(compactRepresentation: digest) {
                 return point
             }
         }
