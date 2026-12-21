@@ -9,6 +9,23 @@
 
 import Foundation
 
+/// Thread-safe storage that provides the common `withLock` access pattern without requiring the
+/// macOS 15-only `Synchronization.Mutex`.
+final class LockedState<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+
+    func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body(&value)
+    }
+}
+
 /// An actor-based semaphore providing safe concurrent access and operation limiting in a Swift
 /// Concurrency context, without blocking any thread while waiting for a permit.
 ///

@@ -8,7 +8,6 @@
 //
 
 import Foundation
-import Synchronization
 
 /// Singleton class that caches file size calculations to avoid redundant disk operations
 /// across multiple migration options (Lite, Complete, Advanced).
@@ -31,7 +30,7 @@ final class FileSizeCache: Sendable {
     // MARK: - Private Properties
     
     /// Cache storage: [URL: CachedSizeInfo]
-    private let cache = Mutex<[URL: CachedSizeInfo]>([:])
+    private let cache = LockedState<[URL: CachedSizeInfo]>([:])
     
     /// Cache expiration interval (1 hour)
     private let cacheExpirationInterval: TimeInterval = 3600

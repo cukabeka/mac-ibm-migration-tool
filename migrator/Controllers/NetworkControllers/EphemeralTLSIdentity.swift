@@ -131,10 +131,12 @@ enum EphemeralTLSIdentity {
                                         certificateDER: certificateDER,
                                         passphrase: passphrase)
         
-        let options: [CFString: Any] = [
-            kSecImportExportPassphrase: passphrase,
-            kSecImportToMemoryOnly: true
+        var options: [CFString: Any] = [
+            kSecImportExportPassphrase: passphrase
         ]
+        if #available(macOS 15.0, *) {
+            options[kSecImportToMemoryOnly] = true
+        }
         
         var rawItems: CFArray?
         let status = SecPKCS12Import(pkcs12Data as CFData, options as CFDictionary, &rawItems)
