@@ -23,31 +23,16 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v7
       
-      - name: Build Release App
-        shell: bash
-        run: |
-          xcodebuild clean build -project "migrator.xcodeproj" -scheme "Data Shift" \
-            -destination 'platform=macOS' \
-            -configuration Release \
-            BUILD_DIR=build/Release
-      
-      - name: Create App Archive
-        shell: bash
-        run: |
-          cd build/Release
-          ditto -c -k --sequesterRsrc --keepParent "Data Shift.app" "Data-Shift.zip"
-          ls -lh Data-Shift.zip
-      
-      - name: Build unsigned Intel Legacy app
+      - name: Build unsigned Intel x86_64 app
         shell: bash
         run: ./scripts/build-intel-legacy.sh
       
-      - name: Create Intel Legacy Archive
+      - name: Create Intel Archive
         shell: bash
         run: |
           cd build/IntelLegacy/Products
-          ditto -c -k --sequesterRsrc --keepParent "Data Shift.app" "Data-Shift-Intel-Legacy.zip"
-          ls -lh Data-Shift-Intel-Legacy.zip
+          ditto -c -k --sequesterRsrc --keepParent "Data Shift.app" "Data-Shift-Intel-x86_64.zip"
+          ls -lh Data-Shift-Intel-x86_64.zip
       
       - name: Create Release
         uses: softprops/action-gh-release@v1
@@ -57,7 +42,6 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            build/Release/Data-Shift.zip
-            build/IntelLegacy/Products/Data-Shift-Intel-Legacy.zip
+            build/IntelLegacy/Products/Data-Shift-Intel-x86_64.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
