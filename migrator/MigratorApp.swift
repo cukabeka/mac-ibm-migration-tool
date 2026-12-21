@@ -14,21 +14,13 @@ import IOKit.pwr_mgt
 @main
 struct MigratorApp: App {
     
-    enum MigratorAppSheets {
-        case termsAndConditions
-        case privacyPolicy
-        case thirdPartyNotices
-    }
-    
     // Integrates a traditional AppDelegate to use functionalities not supported by SwiftUI.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     
     // MARK: - State Variables
     
     @State private var currentWindow: NSWindow?
-    @State private var showTermsAndConditions: Bool = false
-    @State private var showPrivacyPolicy: Bool = false
-    @State private var showThirdPartyNotices: Bool = false
+    @State private var presentedResource: ResourceSheet?
     
     // MARK: - Views
     
@@ -39,17 +31,11 @@ struct MigratorApp: App {
                 .background(WindowAccessor(window: self.$currentWindow))
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("accessibility.mainWindow.label")
-                .sheet(isPresented: $showTermsAndConditions) {
-                    ResourceView(title: "common.app.menu.label.termsandconditon".localized, resource: AppContext.termsConditionsURL!)
-                        .frame(width: 700, height: 600)
-                }
-                .sheet(isPresented: $showPrivacyPolicy) {
-                    ResourceView(title: "common.app.menu.label.privacypolicy".localized, resource: AppContext.privacyPolicyURL!)
-                        .frame(width: 700, height: 600)
-                }
-                .sheet(isPresented: $showThirdPartyNotices) {
-                    ResourceView(title: "common.app.menu.label.tpnotices".localized, resource: AppContext.thirdPartyNoticesURL!)
-                        .frame(width: 700, height: 600)
+                .sheet(item: $presentedResource) { resource in
+                    if let url = resource.url {
+                        ResourceView(title: resource.title.localized, resource: url)
+                            .frame(width: 700, height: 600)
+                    }
                 }
         }
         .commands {
@@ -82,17 +68,38 @@ struct MigratorApp: App {
         .windowResizabilityContentSize()
     }
     
-    private func toggleSheet(_ type: MigratorAppSheets) {
-        if self.showTermsAndConditions { self.showTermsAndConditions = false }
-        if self.showPrivacyPolicy { self.showPrivacyPolicy = false }
-        if self.showThirdPartyNotices { self.showThirdPartyNotices = false }
-        switch type {
-        case .privacyPolicy:
-            self.showPrivacyPolicy.toggle()
+    private func toggleSheet(_ type: ResourceSheet) {
+        guard currentWindow != nil, type.url != nil else { return }
+        presentedResource = presentedResource == type ? nil : type
+    }
+}
+
+enum ResourceSheet: String, Identifiable {
+    case termsAndConditions
+    case privacyPolicy
+    case thirdPartyNotices
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
         case .termsAndConditions:
-            self.showTermsAndConditions.toggle()
+            return "common.app.menu.label.termsandconditon"
+        case .privacyPolicy:
+            return "common.app.menu.label.privacypolicy"
         case .thirdPartyNotices:
-            self.showThirdPartyNotices.toggle()
+            return "common.app.menu.label.tpnotices"
+        }
+    }
+
+    var url: URL? {
+        switch self {
+        case .termsAndConditions:
+            return AppContext.termsConditionsURL
+        case .privacyPolicy:
+            return AppContext.privacyPolicyURL
+        case .thirdPartyNotices:
+            return AppContext.thirdPartyNoticesURL
         }
     }
 }

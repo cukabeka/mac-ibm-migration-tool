@@ -875,7 +875,7 @@ final class NetworkConnection {
     /// - Parameter file: The file to send.
     private func _sendFile(_ file: MigratorFile) async throws {
         logger.log("networkConnection.sendFile: preparing file \"\(file.url.fullURL().relativePath)\"")
-        let chunkSize: UInt64 = 30_000_000
+        let chunkSize = AppContext.transferChunkSize
         
         // Opening a named pipe for reading blocks until something writes to it, and this runs on the
         // main actor: reading one freezes the app. Dataless placeholders would be downloaded.
@@ -1059,7 +1059,7 @@ final class NetworkConnection {
     private func _sendFile(at fileURL: URL) async throws {
         logger.log("networkConnection.sendFile: preparing file \"\(fileURL.relativePath)\"")
         
-        let chunkSize: UInt64 = 33_554_432
+        let chunkSize = AppContext.transferChunkSize
         var isDirectory: ObjCBool = false
         
         // Never read dataless iCloud/File Provider placeholders (it would force a download) and don't

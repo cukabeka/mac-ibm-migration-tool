@@ -36,9 +36,7 @@ struct WelcomeView: View {
     /// State to control the visibility of Management error messages
     @State private var showManagementError: Bool = false
 
-    @State private var showTermsAndConditions: Bool = false
-    
-    @State private var showPrivacyPolicy: Bool = false
+    @State private var presentedResource: ResourceSheet?
     
     // MARK: - Views
     
@@ -121,39 +119,42 @@ struct WelcomeView: View {
             Text(String(format: "welcome.page.management.error.message".localized, Bundle.main.name, AppContext.orgName, AppContext.orgName))
                 .customFont(.body)
         })
-        .sheet(isPresented: $showTermsAndConditions) {
-            ResourceView(title: "common.app.menu.label.termsandconditon".localized,
-                         resource: AppContext.termsConditionsURL!,
-                         requireUserAcceptance: true,
-                         acceptanceDefaultsKey: AppContext.tAndCUserAcceptanceKey,
-                         acceptanceMessageLabel: "welcome.page.termsandconditions.message.label")
-                .frame(width: 700, height: 600)
-        }
-        .sheet(isPresented: $showPrivacyPolicy) {
-            ResourceView(title: "common.app.menu.label.privacypolicy".localized, resource: AppContext.privacyPolicyURL!)
-                .frame(width: 700, height: 600)
+        .sheet(item: $presentedResource) { resource in
+            if let url = resource.url {
+                ResourceView(title: resource.title.localized,
+                             resource: url,
+                             requireUserAcceptance: resource == .termsAndConditions,
+                             acceptanceDefaultsKey: resource == .termsAndConditions ? AppContext.tAndCUserAcceptanceKey : "",
+                             acceptanceMessageLabel: resource == .termsAndConditions ? "welcome.page.termsandconditions.message.label" : "")
+                    .frame(width: 700, height: 600)
+            }
         }
         .task {
-            if !AppContext.userAcceptedTermsAndConditions && AppContext.shouldRequireTAndCAcceptance {
-                self.showTermsAndConditions.toggle()
-            }
+            let shouldPresentTerms = !AppContext.userAcceptedTermsAndConditions
+                && AppContext.shouldRequireTAndCAcceptance
+                && AppContext.termsConditionsURL != nil
             // Trying to access a file unaccessible without Full Disk Access permissions as there isn't a way to ask for those permission with an API. This trick allow the app to be in the Full Disk Access app list.
 #if !DEBUG
             try? FileManager.default.copyItem(atPath: "/Library/Preferences/com.apple.TimeMachine.plist", toPath: "/private/tmp/com.apple.TimeMachine.plist")
             // If the app is not able to read at this path it means that it doesn't have FDA permissions so an alert is showed to ask the user to allow it.
             if !FileManager.default.isReadableFile(atPath: "/Library/Preferences/com.apple.TimeMachine.plist") {
                 showFDAError.toggle()
+                return
             }
 #endif
             if !AppContext.shouldSkipMDMCheck {
                 switch DeviceManagementHelper.shared.state {
                 case .unmanaged, .unknown, .managedByUnknownOrg, .none:
                     showManagementError.toggle()
+                    return
                 case .managed:
                     break
                 }
             }
-            
+            if shouldPresentTerms {
+                await Task.yield()
+                presentedResource = .termsAndConditions
+            }
         }
     }
     
@@ -171,7 +172,7 @@ struct WelcomeView: View {
             }
             if AppContext.privacyPolicyURL != nil {
                 Button(action: {
-                    self.showPrivacyPolicy.toggle()
+                    self.presentedResource = .privacyPolicy
                 }, label: {
                     Text("common.app.menu.label.privacypolicy")
                         .customFont(.caption)

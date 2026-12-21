@@ -28,6 +28,7 @@ struct MigratorFileSnapshot: Sendable {
 /// Everything here is `nonisolated` and operates only on `Sendable` values (URLs, snapshots), so
 /// it can run freely on background tasks without crossing into main-actor-isolated state.
 enum FileScanner {
+    private static let scanSemaphore = AsyncSemaphore(value: AppContext.fileScanConcurrencyLimit)
 
     /// Scans a URL (and, for directories up to 2 levels deep, its children) into a snapshot.
     /// Mirrors the previous `MigratorFile.init?(with:level:excludedItem:excludedChild:)`.
@@ -127,28 +128,38 @@ enum FileScanner {
         guard let childURLs = try? FileManager.default.contentsOfDirectory(at: url,
                                                                             includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { return [] }
 
-        let batchSize = 20
+        let batchSize = AppContext.fileScanBatchSize
+        let batches = stride(from: 0, to: childURLs.count, by: batchSize)
+            .map { Array(childURLs[$0..<min($0 + batchSize, childURLs.count)]) }
         var tempChilds: [MigratorFileSnapshot] = []
         tempChilds.reserveCapacity(childURLs.count)
         await withTaskGroup(of: [MigratorFileSnapshot].self) { group in
-            for batch in stride(from: 0, to: childURLs.count, by: batchSize)
-                .map({ Array(childURLs[$0..<min($0 + batchSize, childURLs.count)]) }) {
-                group.addTask(priority: .utility) {
-                    var batchResults: [MigratorFileSnapshot] = []
-                    batchResults.reserveCapacity(batch.count)
-                    for childURL in batch {
-                        guard (try? childURL.checkResourceIsReachable()) != false else {
-                            MLogger.main.log("fileScanner.scanChildren: file not reachable - \(childURL.relativePath)", type: .fault)
-                            continue
+            var nextBatch = 0
+            var activeTasks = 0
+            while nextBatch < batches.count || activeTasks > 0 {
+                while activeTasks < AppContext.fileScanConcurrencyLimit && nextBatch < batches.count {
+                    let batch = batches[nextBatch]
+                    nextBatch += 1
+                    activeTasks += 1
+                    group.addTask(priority: .utility) {
+                        await scanSemaphore.request()
+                        var batchResults: [MigratorFileSnapshot] = []
+                        batchResults.reserveCapacity(batch.count)
+                        for childURL in batch {
+                            guard (try? childURL.checkResourceIsReachable()) != false else {
+                                MLogger.main.log("fileScanner.scanChildren: file not reachable - \(childURL.relativePath)", type: .fault)
+                                continue
+                            }
+                            if let childSnapshot = scan(url: childURL, ignoringURLExclusions: ignoringURLExclusions) {
+                                batchResults.append(childSnapshot)
+                            }
                         }
-                        if let childSnapshot = scan(url: childURL, ignoringURLExclusions: ignoringURLExclusions) {
-                            batchResults.append(childSnapshot)
-                        }
+                        await scanSemaphore.release()
+                        return batchResults
                     }
-                    return batchResults
                 }
-            }
-            for await batchResults in group {
+                guard let batchResults = await group.next() else { break }
+                activeTasks -= 1
                 tempChilds.append(contentsOf: batchResults)
             }
         }
@@ -201,7 +212,7 @@ enum FileScanner {
                 : input.children
 
             var childResults: [FileSizeResult?] = Array(repeating: nil, count: children.count)
-            let batchSize = 10
+            let batchSize = AppContext.fileScanConcurrencyLimit
             var batchStart = 0
             while batchStart < children.count {
                 let batchEnd = min(batchStart + batchSize, children.count)

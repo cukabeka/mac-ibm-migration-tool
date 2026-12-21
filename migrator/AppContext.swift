@@ -108,6 +108,14 @@ struct AppContext {
     /// When enabled, the app will warn users about Intel-only apps on Apple Silicon destinations and vice versa.
     /// Managed setting available using `validateAppsArchitecture` defaults key.
     static let fallbackShouldValidateAppsArchitecture: Bool = true
+
+    /// Enables detailed CPU, operating system and initialization diagnostics.
+    /// Managed setting available using `compatibilityDiagnostics` defaults key.
+#if DEBUG
+    static let fallbackShouldEnableCompatibilityDiagnostics: Bool = true
+#else
+    static let fallbackShouldEnableCompatibilityDiagnostics: Bool = false
+#endif
     
     /// The custom font family name to use throughout the app.
     /// If not set or empty, the app will use system fonts.
@@ -242,7 +250,7 @@ extension AppContext {
     
     /// UserDefaults key indicating whether the app should check for incompatible app architectures.
     private static let validateAppsArchitectureKey: String = "checkAppsArchitecture"
-    
+
     /// UserDefaults key used to pull managed setting defining the custom font family name.
     private static let customFontFamilyKey: String = "customFontFamily"
     
@@ -265,6 +273,9 @@ extension AppContext {
     /// - `standard`: A standard amount of logs are written.
     /// - `debug`: A verbose log level used for debugging migration issues. This may generate large log files during migration. Use cautiously.
     static let loggingLevelUserDefaultsKey: String = "loggingLevel"
+
+    /// UserDefaults key indicating whether compatibility diagnostics should be logged.
+    static let compatibilityDiagnosticsUserDefaultsKey: String = "compatibilityDiagnostics"
     
     /// UserDefaults key indicating whether the app should skip the device reboot step after migration.
     static let skipRebootUserDefaultsKey: String = "skipDeviceReboot"
@@ -500,6 +511,25 @@ extension AppContext {
     }
     static var shouldValidateAppsArchitecture: Bool {
         return Utils.UserDefaultsHelpers.managedValue(forKey: validateAppsArchitectureKey, defaultValue: fallbackShouldValidateAppsArchitecture)
+    }
+    static var shouldEnableCompatibilityDiagnostics: Bool {
+        return Utils.UserDefaultsHelpers.managedValue(forKey: compatibilityDiagnosticsUserDefaultsKey, defaultValue: fallbackShouldEnableCompatibilityDiagnostics)
+    }
+    static var isIntelLegacyBuild: Bool {
+#if INTEL_LEGACY
+        return true
+#else
+        return false
+#endif
+    }
+    static var transferChunkSize: UInt64 {
+        isIntelLegacyBuild ? 4 * 1024 * 1024 : 30_000_000
+    }
+    static var fileScanBatchSize: Int {
+        isIntelLegacyBuild ? 8 : 20
+    }
+    static var fileScanConcurrencyLimit: Int {
+        isIntelLegacyBuild ? 2 : 4
     }
     static var customFontFamily: String {
         return Utils.UserDefaultsHelpers.managedValue(forKey: customFontFamilyKey, defaultValue: fallbackCustomFontFamily)

@@ -71,7 +71,7 @@ struct ScrollingTextView: View {
                                 startScrolling()
                             }
                         }
-                        .onChange(of: containerGeometry.size.width) { _, newWidth in
+                        .onChange(of: containerGeometry.size.width) { newWidth in
                             if maxWidth == nil {
                                 availableWidth = newWidth
                                 needsScrolling = textWidth > availableWidth
@@ -94,7 +94,7 @@ struct ScrollingTextView: View {
                     needsScrolling = false
                     animatingForward = true
                 }
-                .onChange(of: isPaused) { _, newValue in
+                .onChange(of: isPaused) { newValue in
                     if needsScrolling {
                         if newValue {
                             animationTask?.cancel()

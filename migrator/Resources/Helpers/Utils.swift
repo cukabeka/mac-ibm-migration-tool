@@ -754,6 +754,7 @@ extension Utils {
                 "showWelcomePageInfo":          AppContext.fallbackShouldShowWelcomePageInfo,
                 "generateReport":               AppContext.fallbackShouldGenerateReport,
                 "checkAppsArchitecture":        AppContext.fallbackShouldValidateAppsArchitecture,
+                "compatibilityDiagnostics":     AppContext.fallbackShouldEnableCompatibilityDiagnostics,
                 "customFontFamily":             AppContext.fallbackCustomFontFamily,
                 "migrateAppSupportFiles":       AppContext.fallbackShouldMigrateAppSupportFiles,
                 "migratePreferences":           AppContext.fallbackShouldMigratePreferences,
@@ -767,6 +768,7 @@ extension Utils {
         static func cleanUpCustomKeys() {
             for key in customizedKeys where (key != AppContext.tAndCUserAcceptanceKey
                                              && key != AppContext.loggingLevelUserDefaultsKey
+                                             && key != AppContext.compatibilityDiagnosticsUserDefaultsKey
                                              && !ReportKeys.allCases.contains(where: { $0.rawValue == key })) {
                 UserDefaults.standard.removeObject(forKey: key)
             }

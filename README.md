@@ -68,11 +68,21 @@
 
 ## System Requirements
 
-- **macOS**: 15.0 (Monterey) or later
+- **macOS**: 12.0 (Monterey) or later
 - **Swift**: 6.0 or later (complete concurrency checking)
 - **Xcode**: 27 or later (for building from source)
 - **Network**: Wi-Fi or Cable connection between devices
 - **Permissions**: Full Disk Access required for complete data migration
+
+### Unsigned Intel Legacy Build
+
+On macOS with Xcode, create an unsigned `x86_64` build intended for Intel Sandy Bridge or newer with:
+
+```bash
+./scripts/build-intel-legacy.sh
+```
+
+The output is `build/IntelLegacy/Products/Data Shift.app`. The script enforces the x86_64 architecture, a macOS 12.0 minimum, an SSE4.2 baseline and absence of AVX/AVX2/AVX-512 vector instructions in the executable. Final compatibility still requires a real Monterey Intel hardware test.
 
 ## How It Works
 

@@ -168,6 +168,11 @@ permalink: /custom-settings/
         * `debug` -> verbose logging for troubleshooting migration issues. It can generate large log files, use it cautiously.
     * **Default Value**: `standard`
 
+* **compatibilityDiagnostics**
+    * **Description**: Logs CPU model and features, process architecture, macOS version, physical memory, active processor count, Rosetta status and initialization phases. Intended for troubleshooting Intel Legacy startup and instruction-set crashes.
+    * **Possible values**: `true` / `false`
+    * **Default Value**: `true` for Debug builds, `false` for Release builds
+
 ### User Interface Customization
 
 * **customFontFamily**
@@ -388,6 +393,8 @@ To configure these settings via a configuration profile, simply define the value
     <false/>
     <key>loggingLevel</key>
     <string>standard</string>
+    <key>compatibilityDiagnostics</key>
+    <false/>
     
     <!-- User Interface Customization -->
     <key>orgName</key>

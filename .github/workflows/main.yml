@@ -29,3 +29,6 @@ jobs:
         shell: bash
         run: |
           xcodebuild clean build -project "migrator.xcodeproj" -scheme "Data Shift" -destination 'platform=macOS' | xcpretty
+      - name: Build unsigned Intel Legacy app
+        shell: bash
+        run: ./scripts/build-intel-legacy.sh

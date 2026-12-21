@@ -12,6 +12,19 @@ import XCTest
 
 final class ProfileConfigTests: XCTestCase {
 
+    func testIntelLegacyResourceDefaultsAreBounded() {
+#if INTEL_LEGACY
+        XCTAssertTrue(AppContext.isIntelLegacyBuild)
+        XCTAssertEqual(AppContext.transferChunkSize, 4 * 1024 * 1024)
+        XCTAssertEqual(AppContext.fileScanConcurrencyLimit, 2)
+        XCTAssertLessThanOrEqual(AppContext.fileScanBatchSize, 8)
+#else
+        XCTAssertFalse(AppContext.isIntelLegacyBuild)
+        XCTAssertGreaterThan(AppContext.transferChunkSize, 4 * 1024 * 1024)
+        XCTAssertGreaterThan(AppContext.fileScanConcurrencyLimit, 0)
+#endif
+    }
+
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
     }

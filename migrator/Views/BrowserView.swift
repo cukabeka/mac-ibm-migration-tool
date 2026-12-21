@@ -129,7 +129,7 @@ struct BrowserView: View {
                     // Give the list focus so the first selection uses the accent color.
                     isListFocused = true
                 }
-                .onChange(of: migrationController.browserResults) { _, newResults in
+                .onChange(of: migrationController.browserResults) { newResults in
                     if !newResults.contains(where: { $0.id == selectedResult?.id }) {
                         selectedResult = nil
                     }

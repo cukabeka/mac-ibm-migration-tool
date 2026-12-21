@@ -76,7 +76,7 @@ struct CodeVerificationFieldView: View {
                         .background(Color("bigButtonUnselected")
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                                 .shadow(color: Color(red: 0, green: 0, blue: 0, opacity: 0.15), radius: 6, x: 0, y: 0))
-                        .onChange(of: chars[index]) { _, newVal in
+                        .onChange(of: chars[index]) { newVal in
                             if newVal.count == 1 {
                                 if index < 6 - 1 {
                                     charFocusState = ElementFocusState.char(index + 1)
@@ -110,7 +110,7 @@ struct CodeVerificationFieldView: View {
         .onAppear {
             updateElements()
         }
-        .onChange(of: code) { _, newCode in
+        .onChange(of: code) { newCode in
             guard newCode.isEmpty, chars.contains(where: { !$0.isEmpty }) else { return }
             chars = Array(repeating: "", count: 6)
             DispatchQueue.main.async {

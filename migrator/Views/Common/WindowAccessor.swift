@@ -42,6 +42,7 @@ private final class WindowObservingView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard let window else { return }
+        CompatibilityDiagnostics.record("mainWindowAttached")
         onWindowAttached?(window)
     }
 }

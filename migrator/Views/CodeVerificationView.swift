@@ -162,13 +162,13 @@ struct CodeVerificationView: View {
                 break
             }
         })
-        .onChange(of: migrationController.pairingRequestWasDeclined) { _, wasDeclined in
+        .onChange(of: migrationController.pairingRequestWasDeclined) { wasDeclined in
             guard wasDeclined else { return }
             migrationController.pairingRequestWasDeclined = false
             isLoading = false
             showDeclinedError = true
         }
-        .onChange(of: migrationController.isAwaitingPasscodeEntry) { _, isAwaiting in
+        .onChange(of: migrationController.isAwaitingPasscodeEntry) { isAwaiting in
             guard isAwaiting else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 isTextFieldFocused = true
