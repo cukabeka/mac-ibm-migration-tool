@@ -24,7 +24,7 @@ xcodebuild \
   -configuration "$configuration" \
   -destination "platform=macOS,arch=x86_64" \
   -derivedDataPath "$derived_data" \
-  clean build \
+  build \
   ARCHS=x86_64 \
   ONLY_ACTIVE_ARCH=NO \
   CONFIGURATION_BUILD_DIR="$products" \

@@ -9,7 +9,6 @@
 
 import Foundation
 import os.log
-import Synchronization
 
 /// Object who handle the logging process for the app.
 final class MLogger: Sendable {
@@ -49,7 +48,7 @@ final class MLogger: Sendable {
     /// Level of verbosity for the logs.
     private let logLevel: LogLevel
     /// Also serializes writes to the log file.
-    private let state: Mutex<State>
+    private let state: LockedState<State>
 
     // MARK: - Intializers
 
@@ -73,7 +72,7 @@ final class MLogger: Sendable {
             initialState.logFileHandle = try? FileHandle(forWritingTo: logFileURL)
             _ = try? initialState.logFileHandle?.seekToEnd()
         }
-        self.state = Mutex(initialState)
+        self.state = LockedState(initialState)
     }
 
     deinit {
